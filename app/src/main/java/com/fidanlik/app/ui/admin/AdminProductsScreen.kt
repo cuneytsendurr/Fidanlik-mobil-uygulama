@@ -63,6 +63,11 @@ fun AdminProductsScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
                     }
+                },
+                actions = {
+                    TextButton(onClick = { viewModel.seedSampleProducts() }) {
+                        Text("Örnek veri")
+                    }
                 }
             )
         },

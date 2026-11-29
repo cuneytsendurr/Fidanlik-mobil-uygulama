@@ -16,6 +16,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.fidanlik.app.ui.admin.AdminProductsScreen
 import com.fidanlik.app.ui.admin.ProductFormScreen
+import com.fidanlik.app.ui.home.ProductDetailScreen
 
 // Ekran adreslerini tek yerde tutarız, yazım hatası olmasın
 object Routes {
@@ -26,6 +27,8 @@ object Routes {
     const val ADMIN_PRODUCTS = "admin_products"
 
     const val PRODUCT_FORM = "product_form"
+    // Routes içine ekle:
+    const val PRODUCT_DETAIL = "product_detail"
 }
 
 @Composable
@@ -75,13 +78,30 @@ fun AppNavigation() {
             )
         }
 
+        // NavHost içindeki USER_HOME bloğunu güncelle ve PRODUCT_DETAIL ekle:
         composable(Routes.USER_HOME) {
-            UserHomeScreen(onLogoutClick = {
-                authViewModel.logout()
-                navController.navigate(Routes.LOGIN) {
-                    popUpTo(Routes.USER_HOME) { inclusive = true }
+            UserHomeScreen(
+                onProductClick = { productId ->
+                    navController.navigate("${Routes.PRODUCT_DETAIL}/$productId")
+                },
+                onLogoutClick = {
+                    authViewModel.logout()
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.USER_HOME) { inclusive = true }
+                    }
                 }
-            })
+            )
+        }
+
+        composable(
+            route = "${Routes.PRODUCT_DETAIL}/{productId}",
+            arguments = listOf(navArgument("productId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("productId") ?: ""
+            ProductDetailScreen(
+                productId = id,
+                onBackClick = { navController.popBackStack() }
+            )
         }
 
         composable(Routes.ADMIN_HOME) {
