@@ -1,5 +1,6 @@
 package com.fidanlik.app.ui.home
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,36 +12,45 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.fidanlik.app.data.Product
+import com.fidanlik.app.viewmodel.CartViewModel
 import com.fidanlik.app.viewmodel.ProductViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserHomeScreen(
     onProductClick: (String) -> Unit,
+    onCartClick: () -> Unit,
     onLogoutClick: () -> Unit,
     viewModel: ProductViewModel = viewModel()
 ) {
     val state = viewModel.state
     // Müşteriler yalnızca satışta olan ürünleri görür
     val activeProducts = state.products.filter { it.isOnSale }
+    val errorText = state.error
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Fidanlık Mağaza") },
                 actions = {
+                    IconButton(onClick = onCartClick) {
+                        Icon(Icons.Filled.ShoppingCart, contentDescription = "Sepetim")
+                    }
                     IconButton(onClick = onLogoutClick) {
                         Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Çıkış yap")
                     }
@@ -56,8 +66,8 @@ fun UserHomeScreen(
             when {
                 state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-                state.error != null -> Text(
-                    text = state.error,
+                errorText != null -> Text(
+                    text = errorText,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp)
                 )
@@ -162,9 +172,19 @@ private fun UserProductCard(
 fun ProductDetailScreen(
     productId: String,
     onBackClick: () -> Unit,
-    viewModel: ProductViewModel = viewModel()
+    viewModel: ProductViewModel = viewModel(),
+    cartViewModel: CartViewModel = viewModel()
 ) {
     val product = viewModel.state.products.find { it.id == productId }
+    val context = LocalContext.current
+
+    // Sepet işleminden gelen mesajı (eklendi / stok yetersiz) bir kez göster
+    LaunchedEffect(cartViewModel.message) {
+        cartViewModel.message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            cartViewModel.clearMessage()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -232,13 +252,12 @@ fun ProductDetailScreen(
 
                 Spacer(Modifier.height(16.dp))
 
-                // Gün 3'te buraya Sepete Ekle işlevi bağlanacak
                 Button(
-                    onClick = { /* Gün 3: Sepete ekle */ },
+                    onClick = { cartViewModel.add(product.id) },
                     enabled = product.stock > 0 && product.isOnSale,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(if (product.stock > 0) "Sepete Ekle (Gün 3)" else "Stokta Yok")
+                    Text(if (product.stock > 0) "Sepete Ekle" else "Stokta Yok")
                 }
             }
         }

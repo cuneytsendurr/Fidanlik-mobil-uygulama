@@ -17,6 +17,8 @@ import androidx.navigation.navArgument
 import com.fidanlik.app.ui.admin.AdminProductsScreen
 import com.fidanlik.app.ui.admin.ProductFormScreen
 import com.fidanlik.app.ui.home.ProductDetailScreen
+import com.fidanlik.app.ui.cart.CartScreen
+
 
 // Ekran adreslerini tek yerde tutarız, yazım hatası olmasın
 object Routes {
@@ -29,6 +31,7 @@ object Routes {
     const val PRODUCT_FORM = "product_form"
     // Routes içine ekle:
     const val PRODUCT_DETAIL = "product_detail"
+    const val CART = "cart"
 }
 
 @Composable
@@ -81,6 +84,7 @@ fun AppNavigation() {
         // NavHost içindeki USER_HOME bloğunu güncelle ve PRODUCT_DETAIL ekle:
         composable(Routes.USER_HOME) {
             UserHomeScreen(
+                onCartClick = { navController.navigate(Routes.CART) },
                 onProductClick = { productId ->
                     navController.navigate("${Routes.PRODUCT_DETAIL}/$productId")
                 },
@@ -90,6 +94,7 @@ fun AppNavigation() {
                         popUpTo(Routes.USER_HOME) { inclusive = true }
                     }
                 }
+
             )
         }
 
@@ -137,6 +142,9 @@ fun AppNavigation() {
                 productId = backStackEntry.arguments?.getString("productId"),
                 onDone = { navController.popBackStack() }
             )
+        }
+        composable(Routes.CART) {
+            CartScreen(onBackClick = { navController.popBackStack() })
         }
     }
 }
