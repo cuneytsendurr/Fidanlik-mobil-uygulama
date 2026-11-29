@@ -12,6 +12,10 @@ import com.fidanlik.app.ui.auth.RegisterScreen
 import com.fidanlik.app.ui.home.AdminHomeScreen
 import com.fidanlik.app.ui.home.UserHomeScreen
 import com.fidanlik.app.viewmodel.AuthViewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.fidanlik.app.ui.admin.AdminProductsScreen
+import com.fidanlik.app.ui.admin.ProductFormScreen
 
 // Ekran adreslerini tek yerde tutarız, yazım hatası olmasın
 object Routes {
@@ -19,6 +23,9 @@ object Routes {
     const val REGISTER = "register"
     const val USER_HOME = "user_home"
     const val ADMIN_HOME = "admin_home"
+    const val ADMIN_PRODUCTS = "admin_products"
+
+    const val PRODUCT_FORM = "product_form"
 }
 
 @Composable
@@ -78,12 +85,38 @@ fun AppNavigation() {
         }
 
         composable(Routes.ADMIN_HOME) {
-            AdminHomeScreen(onLogoutClick = {
-                authViewModel.logout()
-                navController.navigate(Routes.LOGIN) {
-                    popUpTo(Routes.ADMIN_HOME) { inclusive = true }
+            AdminHomeScreen(
+                onProductsClick = { navController.navigate(Routes.ADMIN_PRODUCTS) },
+                onLogoutClick = {
+                    authViewModel.logout()
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.ADMIN_HOME) { inclusive = true }
+                    }
                 }
-            })
+            )
+        }
+        composable(Routes.ADMIN_PRODUCTS) {
+            AdminProductsScreen(
+                onAddClick = { navController.navigate(Routes.PRODUCT_FORM) },
+                onEditClick = { id -> navController.navigate("${Routes.PRODUCT_FORM}?productId=$id") },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "${Routes.PRODUCT_FORM}?productId={productId}",
+            arguments = listOf(
+                navArgument("productId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            ProductFormScreen(
+                productId = backStackEntry.arguments?.getString("productId"),
+                onDone = { navController.popBackStack() }
+            )
         }
     }
 }
