@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "953217557881",
+    "project_id": "fidanlik-76d4d",
+    "storage_bucket": "fidanlik-76d4d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:953217557881:android:4923dee27a1e13ea4dbba8",
+        "android_client_info": {
+          "package_name": "com.fidanlik.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDd5QhOtMlohlOyI3DRMJWnwYrujx5w0Pc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,77 @@
+package com.fidanlik.app.data
+
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+
+class AccountInactiveException : Exception()
+class ProfileMissingException : Exception()
+
+class AuthRepository(
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
+    private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
+) {
+    private val users = db.collection("users")
+
+    // Kayıt: önce Auth'ta hesap açılır, sonra profil bilgileri Firestore'a yazılır
+    suspend fun register(fullName: String, email: String, password: String) {
+        val authResult = auth.createUserWithEmailAndPassword(email, password).await()
+        val firebaseUser = authResult.user
+            ?: throw IllegalStateException("Kullanıcı oluşturulamadı")
+
+        val profile = hashMapOf(
+            "uid" to firebaseUser.uid,
+            "fullName" to fullName,
+            "email" to email,
+            "role" to "user",
+            "isActive" to true,
+            "createdAt" to Timestamp.now()
+        )
+        try {
+            users.document(firebaseUser.uid).set(profile).await()
+        } catch (e: Exception) {
+            // Profil yazılamazsa Auth'ta yetim hesap kalmasın
+            firebaseUser.delete().await()
+            throw e
+        }
+        // Kayıttan sonra otomatik açılan oturumu kapatıyoruz, kullanıcı girişe dönsün
+        auth.signOut()
+    }
+
+    // Giriş: şifre doğrulanır, sonra Firestore'daki profil okunur (rol ve aktiflik kontrolü)
+    suspend fun login(email: String, password: String): String {
+        val authResult = auth.signInWithEmailAndPassword(email, password).await()
+        val uid = authResult.user?.uid ?: throw IllegalStateException("Giriş başarısız")
+
+        val doc = users.document(uid).get().await()
+        if (!doc.exists()) {
+            auth.signOut()
+            throw ProfileMissingException()
+        }
+        if (doc.getBoolean("isActive") == false) {
+            auth.signOut()
+            throw AccountInactiveException()
+        }
+        return doc.getString("role") ?: "user"
+    }
+
+    fun logout() = auth.signOut()
+}
+
+// Firebase'in teknik hatalarını kullanıcıya anlaşılır Türkçe mesaja çevirir
+fun friendlyMessage(e: Exception): String = when (e) {
+    is FirebaseAuthUserCollisionException -> "Bu e-posta ile zaten bir hesap var."
+    is FirebaseAuthWeakPasswordException -> "Şifre çok zayıf, en az 6 karakter kullan."
+    is FirebaseAuthInvalidUserException,
+    is FirebaseAuthInvalidCredentialsException -> "E-posta veya şifre hatalı."
+    is FirebaseNetworkException -> "İnternet bağlantısı yok."
+    is AccountInactiveException -> "Hesabın pasif durumda. Yönetici ile iletişime geç."
+    is ProfileMissingException -> "Kullanıcı profili bulunamadı."
+    else -> "Bir hata oluştu: ${e.localizedMessage ?: "bilinmeyen hata"}"
+}
