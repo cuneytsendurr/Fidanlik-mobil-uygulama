@@ -18,7 +18,9 @@ import com.fidanlik.app.ui.admin.AdminProductsScreen
 import com.fidanlik.app.ui.admin.ProductFormScreen
 import com.fidanlik.app.ui.home.ProductDetailScreen
 import com.fidanlik.app.ui.cart.CartScreen
-
+import com.fidanlik.app.ui.orders.AdminOrdersScreen
+import com.fidanlik.app.ui.orders.MyOrdersScreen
+import com.fidanlik.app.ui.profile.ProfileScreen
 
 // Ekran adreslerini tek yerde tutarız, yazım hatası olmasın
 object Routes {
@@ -32,6 +34,9 @@ object Routes {
     // Routes içine ekle:
     const val PRODUCT_DETAIL = "product_detail"
     const val CART = "cart"
+    const val MY_ORDERS = "my_orders"
+    const val ADMIN_ORDERS = "admin_orders"
+    const val PROFILE = "profile"
 }
 
 @Composable
@@ -84,6 +89,8 @@ fun AppNavigation() {
         // NavHost içindeki USER_HOME bloğunu güncelle ve PRODUCT_DETAIL ekle:
         composable(Routes.USER_HOME) {
             UserHomeScreen(
+                onProfileClick = { navController.navigate(Routes.PROFILE) },
+                onOrdersClick = { navController.navigate(Routes.MY_ORDERS) },
                 onCartClick = { navController.navigate(Routes.CART) },
                 onProductClick = { productId ->
                     navController.navigate("${Routes.PRODUCT_DETAIL}/$productId")
@@ -111,6 +118,8 @@ fun AppNavigation() {
 
         composable(Routes.ADMIN_HOME) {
             AdminHomeScreen(
+                onProfileClick = { navController.navigate(Routes.PROFILE) },
+                onOrdersClick = { navController.navigate(Routes.ADMIN_ORDERS) },
                 onProductsClick = { navController.navigate(Routes.ADMIN_PRODUCTS) },
                 onLogoutClick = {
                     authViewModel.logout()
@@ -144,7 +153,33 @@ fun AppNavigation() {
             )
         }
         composable(Routes.CART) {
-            CartScreen(onBackClick = { navController.popBackStack() })
+            CartScreen(
+                onBackClick = { navController.popBackStack() },
+                onOrderPlaced = {
+                    Toast.makeText(context, "Siparişin alındı, onay bekleniyor.", Toast.LENGTH_LONG).show()
+                    navController.navigate(Routes.MY_ORDERS) {
+                        popUpTo(Routes.CART) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(Routes.MY_ORDERS) {
+            MyOrdersScreen(onBackClick = { navController.popBackStack() })
+        }
+
+        composable(Routes.ADMIN_ORDERS) {
+            AdminOrdersScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Routes.PROFILE) {
+            ProfileScreen(
+                onBackClick = { navController.popBackStack() },
+                onDeactivated = {
+                    // Hesap pasifleşti: tüm ekran geçmişini temizleyip girişe dön
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
+            )
         }
     }
 }

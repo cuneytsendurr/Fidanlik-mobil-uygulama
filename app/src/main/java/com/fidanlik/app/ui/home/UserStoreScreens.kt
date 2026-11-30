@@ -29,12 +29,16 @@ import coil3.compose.AsyncImage
 import com.fidanlik.app.data.Product
 import com.fidanlik.app.viewmodel.CartViewModel
 import com.fidanlik.app.viewmodel.ProductViewModel
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.Person
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserHomeScreen(
     onProductClick: (String) -> Unit,
     onCartClick: () -> Unit,
+    onOrdersClick: () -> Unit,
+    onProfileClick: () -> Unit,
     onLogoutClick: () -> Unit,
     viewModel: ProductViewModel = viewModel()
 ) {
@@ -48,6 +52,12 @@ fun UserHomeScreen(
             TopAppBar(
                 title = { Text("Fidanlık Mağaza") },
                 actions = {
+                    IconButton(onClick = onProfileClick) {
+                        Icon(Icons.Filled.Person, contentDescription = "Profilim")
+                    }
+                    IconButton(onClick = onOrdersClick) {
+                        Icon(Icons.Filled.Receipt, contentDescription = "Siparişlerim")
+                    }
                     IconButton(onClick = onCartClick) {
                         Icon(Icons.Filled.ShoppingCart, contentDescription = "Sepetim")
                     }

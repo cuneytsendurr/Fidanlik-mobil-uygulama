@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fidanlik.app.data.CartLimitException
 import com.fidanlik.app.data.CartRepository
+import com.fidanlik.app.data.OrderException
+import com.fidanlik.app.data.OrderRepository
 import com.fidanlik.app.data.Product
 import com.fidanlik.app.data.ProductRepository
 import com.fidanlik.app.data.friendlyMessage
@@ -30,7 +32,8 @@ data class CartState(
 
 class CartViewModel(
     private val cartRepo: CartRepository = CartRepository(),
-    private val productRepo: ProductRepository = ProductRepository()
+    private val productRepo: ProductRepository = ProductRepository(),
+    private val orderRepo: OrderRepository = OrderRepository()
 ) : ViewModel() {
 
     var state by mutableStateOf(CartState())
@@ -38,6 +41,9 @@ class CartViewModel(
 
     // Kullanıcıya kısa süre gösterilen bilgi mesajı (Toast)
     var message by mutableStateOf<String?>(null)
+        private set
+
+    var isPlacingOrder by mutableStateOf(false)
         private set
 
     init {
@@ -68,6 +74,22 @@ class CartViewModel(
 
     fun remove(productId: String) = runCartAction(null) { cartRepo.remove(productId) }
 
+    // Sepeti siparişe çevirir. Başarılı olursa onSuccess çağrılır.
+    fun checkout(onSuccess: () -> Unit) {
+        if (isPlacingOrder) return
+        viewModelScope.launch {
+            isPlacingOrder = true
+            try {
+                orderRepo.placeOrder()
+                onSuccess()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                message = businessMessage(e) ?: friendlyMessage(e)
+            }
+            isPlacingOrder = false
+        }
+    }
+
     fun clearMessage() {
         message = null
     }
@@ -79,12 +101,13 @@ class CartViewModel(
                 if (successMessage != null) message = successMessage
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                // Transaction içinden fırlatılan hata sarmalanmış olabilir, zincirde ararız
-                val limit = generateSequence<Throwable>(e) { it.cause }
-                    .filterIsInstance<CartLimitException>()
-                    .firstOrNull()
-                message = limit?.message ?: friendlyMessage(e)
+                message = businessMessage(e) ?: friendlyMessage(e)
             }
         }
     }
+
+    // Transaction içinden fırlatılan hata sarmalanmış olabilir, hata zincirinde iş kuralı hatasını ararız
+    private fun businessMessage(e: Throwable): String? =
+        generateSequence<Throwable>(e) { it.cause }
+            .firstNotNullOfOrNull { (it as? CartLimitException)?.message ?: (it as? OrderException)?.message }
 }

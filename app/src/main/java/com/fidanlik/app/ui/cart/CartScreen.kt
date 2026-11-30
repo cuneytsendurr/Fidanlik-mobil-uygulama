@@ -51,6 +51,7 @@ import com.fidanlik.app.viewmodel.CartViewModel
 @Composable
 fun CartScreen(
     onBackClick: () -> Unit,
+    onOrderPlaced: () -> Unit,
     onCheckoutClick: () -> Unit = {},
     viewModel: CartViewModel = viewModel()
 ) {

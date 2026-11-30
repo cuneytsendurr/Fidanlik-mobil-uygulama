@@ -59,6 +59,11 @@ class AuthRepository(
             throw AccountInactiveException()
         }
         return doc.getString("role") ?: "user"
+        // E-posta Auth'ta değiştiyse (doğrulama bağlantısı tıklandıysa) profildeki kopyayı da güncelle
+        val authEmail = authResult.user?.email
+        if (authEmail != null && doc.getString("email") != authEmail) {
+            users.document(uid).update("email", authEmail).await()
+        }
     }
 
     fun logout() = auth.signOut()

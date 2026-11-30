@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AdminHomeScreen(
     onProductsClick: () -> Unit,
+    onProfileClick: () -> Unit,
+    onOrdersClick: () -> Unit,
     onLogoutClick: () -> Unit
 ) {
     Scaffold { padding ->
@@ -35,6 +37,10 @@ fun AdminHomeScreen(
             Text("Yönetim Paneli (Admin)", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(24.dp))
             Button(onClick = onProductsClick) { Text("Ürün yönetimi") }
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = { onOrdersClick() }) { Text("Sipariş yönetimi") }
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = { onProfileClick() }) { Text("Profilim") }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onLogoutClick) { Text("Çıkış yap") }
         }
