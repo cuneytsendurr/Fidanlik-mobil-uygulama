@@ -24,6 +24,8 @@ import com.fidanlik.app.ui.profile.ProfileScreen
 import com.fidanlik.app.ui.admin.AdminUsersScreen
 import com.fidanlik.app.ui.api.CurrencyScreen
 import com.fidanlik.app.ui.api.WeatherScreen
+import com.fidanlik.app.ui.admin.AdminStatsScreen
+import com.fidanlik.app.ui.home.UserDashboardScreen
 
 // Ekran adreslerini tek yerde tutarız, yazım hatası olmasın
 object Routes {
@@ -43,6 +45,8 @@ object Routes {
     const val ADMIN_USERS = "admin_users"
     const val WEATHER = "weather"
     const val CURRENCY = "currency"
+    const val ADMIN_STATS = "admin_stats"
+    const val STORE = "store"
 }
 
 @Composable
@@ -112,6 +116,22 @@ fun AppNavigation() {
 
             )
         }
+        composable(Routes.USER_HOME) {
+            UserDashboardScreen(
+                onStoreClick = { navController.navigate(Routes.STORE) },
+                onCartClick = { navController.navigate(Routes.CART) },
+                onOrdersClick = { navController.navigate(Routes.MY_ORDERS) },
+                onWeatherClick = { navController.navigate(Routes.WEATHER) },
+                onCurrencyClick = { navController.navigate(Routes.CURRENCY) },
+                onProfileClick = { navController.navigate(Routes.PROFILE) },
+                onLogoutClick = {
+                    authViewModel.logout()
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.USER_HOME) { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable(
             route = "${Routes.PRODUCT_DETAIL}/{productId}",
@@ -126,6 +146,7 @@ fun AppNavigation() {
 
         composable(Routes.ADMIN_HOME) {
             AdminHomeScreen(
+                onStatsClick = { navController.navigate(Routes.ADMIN_STATS) },
                 onUsersClick = { navController.navigate(Routes.ADMIN_USERS) },
                 onProfileClick = { navController.navigate(Routes.PROFILE) },
                 onOrdersClick = { navController.navigate(Routes.ADMIN_ORDERS) },
@@ -199,6 +220,9 @@ fun AppNavigation() {
 
         composable(Routes.CURRENCY) {
             CurrencyScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Routes.ADMIN_STATS) {
+            AdminStatsScreen(onBackClick = { navController.popBackStack() })
         }
     }
 }

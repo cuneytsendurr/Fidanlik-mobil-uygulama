@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 fun AdminHomeScreen(
     onProductsClick: () -> Unit,
     onUsersClick:()-> Unit,
+    onStatsClick: () -> Unit,
     onProfileClick: () -> Unit,
     onOrdersClick: () -> Unit,
     onLogoutClick: () -> Unit
@@ -42,6 +43,8 @@ fun AdminHomeScreen(
             Button(onClick = { onUsersClick() }) { Text("Kullanıcı yönetimi") }
             Spacer(Modifier.height(12.dp))
             Button(onClick = { onOrdersClick() }) { Text("Sipariş yönetimi") }
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = { onStatsClick() }) { Text("Satış istatistikleri") }
             Spacer(Modifier.height(12.dp))
             Button(onClick = { onProfileClick() }) { Text("Profilim") }
             Spacer(Modifier.height(12.dp))
