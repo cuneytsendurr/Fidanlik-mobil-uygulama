@@ -21,6 +21,9 @@ import com.fidanlik.app.ui.cart.CartScreen
 import com.fidanlik.app.ui.orders.AdminOrdersScreen
 import com.fidanlik.app.ui.orders.MyOrdersScreen
 import com.fidanlik.app.ui.profile.ProfileScreen
+import com.fidanlik.app.ui.admin.AdminUsersScreen
+import com.fidanlik.app.ui.api.CurrencyScreen
+import com.fidanlik.app.ui.api.WeatherScreen
 
 // Ekran adreslerini tek yerde tutarız, yazım hatası olmasın
 object Routes {
@@ -37,6 +40,9 @@ object Routes {
     const val MY_ORDERS = "my_orders"
     const val ADMIN_ORDERS = "admin_orders"
     const val PROFILE = "profile"
+    const val ADMIN_USERS = "admin_users"
+    const val WEATHER = "weather"
+    const val CURRENCY = "currency"
 }
 
 @Composable
@@ -89,6 +95,8 @@ fun AppNavigation() {
         // NavHost içindeki USER_HOME bloğunu güncelle ve PRODUCT_DETAIL ekle:
         composable(Routes.USER_HOME) {
             UserHomeScreen(
+                onWeatherClick = { navController.navigate(Routes.WEATHER) },
+                onCurrencyClick = { navController.navigate(Routes.CURRENCY) },
                 onProfileClick = { navController.navigate(Routes.PROFILE) },
                 onOrdersClick = { navController.navigate(Routes.MY_ORDERS) },
                 onCartClick = { navController.navigate(Routes.CART) },
@@ -118,6 +126,7 @@ fun AppNavigation() {
 
         composable(Routes.ADMIN_HOME) {
             AdminHomeScreen(
+                onUsersClick = { navController.navigate(Routes.ADMIN_USERS) },
                 onProfileClick = { navController.navigate(Routes.PROFILE) },
                 onOrdersClick = { navController.navigate(Routes.ADMIN_ORDERS) },
                 onProductsClick = { navController.navigate(Routes.ADMIN_PRODUCTS) },
@@ -180,6 +189,16 @@ fun AppNavigation() {
                     }
                 }
             )
+        }
+        composable(Routes.ADMIN_USERS) {
+            AdminUsersScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Routes.WEATHER) {
+            WeatherScreen(onBackClick = { navController.popBackStack() })
+        }
+
+        composable(Routes.CURRENCY) {
+            CurrencyScreen(onBackClick = { navController.popBackStack() })
         }
     }
 }

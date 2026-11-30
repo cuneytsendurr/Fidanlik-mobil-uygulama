@@ -77,6 +77,6 @@ fun friendlyMessage(e: Exception): String = when (e) {
     is FirebaseAuthInvalidCredentialsException -> "E-posta veya şifre hatalı."
     is FirebaseNetworkException -> "İnternet bağlantısı yok."
     is AccountInactiveException -> "Hesabın pasif durumda. Yönetici ile iletişime geç."
-    is ProfileMissingException -> "Kullanıcı profili bulunamadı."
+    is ProfileMissingException -> "Bu hesap silinmiş ya da bulunamıyor."
     else -> "Bir hata oluştu: ${e.localizedMessage ?: "bilinmeyen hata"}"
 }

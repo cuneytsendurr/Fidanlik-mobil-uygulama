@@ -31,11 +31,15 @@ import com.fidanlik.app.viewmodel.CartViewModel
 import com.fidanlik.app.viewmodel.ProductViewModel
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.AttachMoney
+import androidx.compose.material.icons.filled.WbSunny
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserHomeScreen(
     onProductClick: (String) -> Unit,
+    onWeatherClick: () -> Unit,
+    onCurrencyClick: () -> Unit,
     onCartClick: () -> Unit,
     onOrdersClick: () -> Unit,
     onProfileClick: () -> Unit,
@@ -91,6 +95,7 @@ fun UserHomeScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    item { ApiShortcuts(onWeatherClick, onCurrencyClick) }
                     items(activeProducts, key = { it.id }) { product ->
                         UserProductCard(
                             product = product,
@@ -271,5 +276,23 @@ fun ProductDetailScreen(
                 }
             }
         }
+    }
+}
+@Composable
+private fun ApiShortcuts(
+    onWeatherClick: () -> Unit,
+    onCurrencyClick: () -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AssistChip(
+            onClick = onWeatherClick,
+            label = { Text("Hava ve bakım") },
+            leadingIcon = { Icon(Icons.Filled.WbSunny, contentDescription = null) }
+        )
+        AssistChip(
+            onClick = onCurrencyClick,
+            label = { Text("Döviz") },
+            leadingIcon = { Icon(Icons.Filled.AttachMoney, contentDescription = null) }
+        )
     }
 }
