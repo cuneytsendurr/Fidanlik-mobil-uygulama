@@ -44,8 +44,9 @@ class CartRepository(
         awaitClose { registration?.remove() }
     }
 
-    // Sepete 1 adet ekler. Stok ve satış durumu transaction içinde kontrol edilir.
-    suspend fun addToCart(productId: String) {
+    // Sepete belirtilen adette ürün ekler. Stok ve satış durumu transaction içinde kontrol edilir.
+    suspend fun addToCart(productId: String, count: Long = 1L) {
+        if (count <= 0L) return
         val item = itemsOf(currentUid()).document(productId)
         val product = db.collection("products").document(productId)
 
@@ -57,14 +58,14 @@ class CartRepository(
                 throw CartLimitException("Bu ürün şu an satışta değil.")
             }
             val current = tx.get(item).getLong("quantity") ?: 0L
-            if (current >= stock) {
+            if (current + count > stock) {
                 throw CartLimitException("Stokta bu üründen en fazla $stock adet var.")
             }
             tx.set(
                 item,
                 hashMapOf<String, Any>(
                     "productId" to productId,
-                    "quantity" to current + 1,
+                    "quantity" to current + count,
                     "addedAt" to Timestamp.now()
                 )
             )

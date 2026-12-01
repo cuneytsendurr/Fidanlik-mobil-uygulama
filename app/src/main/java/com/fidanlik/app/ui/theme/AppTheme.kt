@@ -8,36 +8,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// Doğal Yaprak Yeşili (#2E7D32) ve açık yeşil tonlarında renk şeması
+// Doğal Yaprak Yeşili (#2E7D32), temiz beyaz zemin ve yumuşak adaçayı (sage) kart tonları
 private val AppColors = lightColorScheme(
     primary = Color(0xFF2E7D32),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD7EED8),
-    onPrimaryContainer = Color(0xFF143D16),
-    secondary = Color(0xFF4CAF50),
+    primaryContainer = Color(0xFFDCEAD5),
+    onPrimaryContainer = Color(0xFF163518),
+    secondary = Color(0xFF557A46),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE8F5E9),
-    onSecondaryContainer = Color(0xFF1B5E20),
+    secondaryContainer = Color(0xFFEFF4EC),
+    onSecondaryContainer = Color(0xFF1E351B),
     tertiary = Color(0xFFFF9800),
     onTertiary = Color.White,
-    background = Color(0xFFF1F8F2),
-    onBackground = Color(0xFF162918),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF1B2219),
     surface = Color.White,
-    onSurface = Color(0xFF162918),
-    surfaceVariant = Color(0xFFE4F1E5),
-    onSurfaceVariant = Color(0xFF4A634D),
-    surfaceContainerLow = Color.White,
-    surfaceContainer = Color.White,
+    onSurface = Color(0xFF1B2219),
+    surfaceVariant = Color(0xFFF3F6F0),
+    onSurfaceVariant = Color(0xFF6B7568),
+    surfaceContainerLow = Color(0xFFF8FAF6),
+    surfaceContainer = Color(0xFFF3F6F0),
     surfaceContainerHigh = Color.White,
-    surfaceContainerHighest = Color.White,   // Kartlar ve diyaloglar beyaz olur
-    outline = Color(0xFFC4DBC6),
-    outlineVariant = Color(0xFFDAE9DB)
+    surfaceContainerHighest = Color.White,
+    outline = Color(0xFFDCE3D8),
+    outlineVariant = Color(0xFFEAF0E6)
 )
 
-// Dashboard ile uyumlu yuvarlak köşeler
 private val AppShapes = Shapes(
     small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
+    medium = RoundedCornerShape(18.dp),
     large = RoundedCornerShape(24.dp)
 )
 
@@ -45,6 +44,7 @@ private val AppShapes = Shapes(
 fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = AppColors,
+        typography = Typography,
         shapes = AppShapes,
         content = content
     )

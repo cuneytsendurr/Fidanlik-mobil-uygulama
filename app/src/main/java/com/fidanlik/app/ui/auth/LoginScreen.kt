@@ -96,7 +96,7 @@ fun LoginScreen(
 
                 DashboardCard(
                     modifier = Modifier.fillMaxWidth(),
-                    elevation = 6.dp
+                    containerColor = Color.White
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),

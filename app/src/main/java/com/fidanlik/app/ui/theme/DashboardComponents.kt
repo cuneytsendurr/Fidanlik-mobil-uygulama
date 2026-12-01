@@ -1,5 +1,6 @@
 package com.fidanlik.app.ui.theme
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,15 +15,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,12 +37,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -44,8 +49,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+val PlantNavBarColor = Color(0xFF1D231B)
+val PlantBannerBg = Color(0xFFB3C4A1)
+val PlantSoftCardBg = Color(0xFFF4F7F1)
+
 /**
- * Dashboard ile aynı dekoratif daireli arka plan katmanı.
+ * Sade, ferah beyaz arka plan katmanı.
  */
 @Composable
 fun DashboardBackground(
@@ -55,29 +64,13 @@ fun DashboardBackground(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .clipToBounds()
-    ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 80.dp, y = (-110).dp)
-                .size(250.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape)
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 90.dp, y = 90.dp)
-                .size(240.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape)
-        )
-        content()
-    }
+            .background(MaterialTheme.colorScheme.background),
+        content = content
+    )
 }
 
 /**
- * Tüm alt sekmeler ve sayfalar için Dashboard ile tutarlı sayfa iskeleti.
+ * Ortalanmış başlık, temiz geri butonu ve sade üst bar ile tüm sayfalar için ortak iskelet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,36 +87,26 @@ fun DashboardPageScaffold(
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                TopAppBar(
+                CenterAlignedTopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.94f),
+                        containerColor = MaterialTheme.colorScheme.background,
+                        scrolledContainerColor = MaterialTheme.colorScheme.background,
                         titleContentColor = MaterialTheme.colorScheme.onBackground,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground
                     ),
                     navigationIcon = {
                         if (onBackClick != null) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                                shadowElevation = 2.dp,
-                                modifier = Modifier.padding(start = 8.dp, end = 4.dp)
-                            ) {
-                                IconButton(
-                                    onClick = onBackClick,
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Geri",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
+                            IconButton(onClick = onBackClick) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Geri"
+                                )
                             }
                         }
                     },
                     title = {
-                        Column(modifier = Modifier.padding(start = if (onBackClick != null) 4.dp else 0.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = title,
                                 style = MaterialTheme.typography.titleLarge,
@@ -153,7 +136,7 @@ fun DashboardPageScaffold(
 }
 
 /**
- * Üst sağdaki dekoratif daire üzerinde aksiyon ikonlarının okunaklı kalması için beyaz kapsül.
+ * Üst bar sağ tarafındaki aksiyon ikonları için yumuşak adaçayı kapsül.
  */
 @Composable
 fun DashboardActionPill(
@@ -162,9 +145,8 @@ fun DashboardActionPill(
 ) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        contentColor = MaterialTheme.colorScheme.primary,
-        shadowElevation = 2.dp,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         modifier = modifier.padding(end = 8.dp)
     ) {
         Row(
@@ -175,12 +157,13 @@ fun DashboardActionPill(
 }
 
 /**
- * Dashboard kartlarıyla aynı yuvarlak köşe ve gölge stiline sahip beyaz kart.
+ * Görseldeki sade, düz ve yumuşak köşeli kart tasarımı (kabartmasız).
  */
 @Composable
 fun DashboardCard(
     modifier: Modifier = Modifier,
-    elevation: Dp = 4.dp,
+    elevation: Dp = 0.dp,
+    containerColor: Color = PlantSoftCardBg,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -191,11 +174,80 @@ fun DashboardCard(
     }
     Card(
         modifier = cardModifier,
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = elevation),
         content = content
     )
+}
+
+/**
+ * Görseldeki koyu renkli yüzen alt gezinme çubuğu.
+ */
+enum class PlantBottomTab { HOME, STORE, CART, ORDERS, PROFILE }
+
+@Composable
+fun PlantShopBottomBar(
+    selectedTab: PlantBottomTab,
+    onHomeClick: () -> Unit,
+    onStoreClick: () -> Unit,
+    onCartClick: () -> Unit,
+    onOrdersClick: () -> Unit,
+    onProfileClick: () -> Unit
+) {
+    val items = listOf(
+        Triple(PlantBottomTab.HOME, Icons.Filled.Home, "Ana Sayfa" to onHomeClick),
+        Triple(PlantBottomTab.STORE, Icons.Filled.LocalFlorist, "Mağaza" to onStoreClick),
+        Triple(PlantBottomTab.CART, Icons.Filled.ShoppingCart, "Sepetim" to onCartClick),
+        Triple(PlantBottomTab.ORDERS, Icons.Filled.Receipt, "Siparişlerim" to onOrdersClick),
+        Triple(PlantBottomTab.PROFILE, Icons.Filled.Person, "Profilim" to onProfileClick)
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = PlantNavBarColor,
+            shadowElevation = 6.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(62.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEach { (tab, icon, labelAction) ->
+                    val isSelected = tab == selectedTab
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                shape = CircleShape
+                            )
+                            .clickable(onClick = labelAction.second),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = labelAction.first,
+                            tint = if (isSelected) Color.White else Color.White.copy(alpha = 0.72f),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 data class DashTile(
@@ -210,30 +262,31 @@ fun DashTileCard(tile: DashTile) {
     Card(
         onClick = tile.onClick,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        colors = CardDefaults.cardColors(containerColor = PlantSoftCardBg),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(140.dp)
+            .height(136.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp),
+                .padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(56.dp)
-                    .background(tile.color.copy(alpha = 0.14f), RoundedCornerShape(16.dp)),
+                    .size(54.dp)
+                    .background(Color.White, RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = tile.icon,
                     contentDescription = null,
                     tint = tile.color,
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier.size(28.dp)
                 )
             }
             Spacer(Modifier.height(12.dp))

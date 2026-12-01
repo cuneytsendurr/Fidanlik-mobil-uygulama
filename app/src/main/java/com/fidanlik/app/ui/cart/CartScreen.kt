@@ -1,6 +1,7 @@
 package com.fidanlik.app.ui.cart
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -74,7 +76,7 @@ fun CartScreen(
                 Surface(
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 8.dp
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(
                         modifier = Modifier
@@ -174,7 +176,7 @@ private fun CartLineCard(
                 )
             } else {
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = Color.White,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.size(64.dp)
                 ) {

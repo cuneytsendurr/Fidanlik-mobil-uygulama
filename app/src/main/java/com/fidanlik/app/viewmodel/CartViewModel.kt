@@ -68,7 +68,8 @@ class CartViewModel(
         }
     }
 
-    fun add(productId: String) = runCartAction("Sepete eklendi.") { cartRepo.addToCart(productId) }
+    fun add(productId: String, count: Long = 1L) =
+        runCartAction("Sepete eklendi.") { cartRepo.addToCart(productId, count) }
 
     fun decrease(productId: String) = runCartAction(null) { cartRepo.decrease(productId) }
 

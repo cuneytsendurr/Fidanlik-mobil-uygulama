@@ -147,7 +147,8 @@ fun AppNavigation() {
             val id = backStackEntry.arguments?.getString("productId") ?: ""
             ProductDetailScreen(
                 productId = id,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onCartClick = { navController.navigate(Routes.CART) }
             )
         }
 
