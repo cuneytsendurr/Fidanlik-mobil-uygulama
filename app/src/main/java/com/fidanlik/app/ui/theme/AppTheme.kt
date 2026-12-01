@@ -8,28 +8,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// Görseldeki indigo / mavi-mor palete yakın renk şeması
+// Doğal Yaprak Yeşili (#2E7D32) ve açık yeşil tonlarında renk şeması
 private val AppColors = lightColorScheme(
-    primary = Color(0xFF5B5FEF),
+    primary = Color(0xFF2E7D32),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE4E5FF),
-    onPrimaryContainer = Color(0xFF191B6B),
-    secondary = Color(0xFF7C7FF2),
+    primaryContainer = Color(0xFFD7EED8),
+    onPrimaryContainer = Color(0xFF143D16),
+    secondary = Color(0xFF4CAF50),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE8F5E9),
+    onSecondaryContainer = Color(0xFF1B5E20),
     tertiary = Color(0xFFFF9800),
-    background = Color(0xFFF6F7FF),
-    onBackground = Color(0xFF1C1D3A),
+    onTertiary = Color.White,
+    background = Color(0xFFF1F8F2),
+    onBackground = Color(0xFF162918),
     surface = Color.White,
-    onSurface = Color(0xFF1C1D3A),
-    surfaceVariant = Color(0xFFECEDFB),
-    onSurfaceVariant = Color(0xFF5A5C7A),
+    onSurface = Color(0xFF162918),
+    surfaceVariant = Color(0xFFE4F1E5),
+    onSurfaceVariant = Color(0xFF4A634D),
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White,
     surfaceContainerHigh = Color.White,
-    surfaceContainerHighest = Color.White   // Kartlar ve diyaloglar beyaz olur
+    surfaceContainerHighest = Color.White,   // Kartlar ve diyaloglar beyaz olur
+    outline = Color(0xFFC4DBC6),
+    outlineVariant = Color(0xFFDAE9DB)
 )
 
-// Daha yuvarlak köşeler (kartlar medium şekli kullanır)
+// Dashboard ile uyumlu yuvarlak köşeler
 private val AppShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp)
 )
 

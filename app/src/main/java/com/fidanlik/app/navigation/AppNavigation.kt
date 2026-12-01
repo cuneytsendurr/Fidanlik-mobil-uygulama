@@ -75,7 +75,15 @@ fun AppNavigation() {
                     authViewModel.clearError()
                     navController.navigate(Routes.REGISTER)
                 },
-                onForgotPasswordClick = { /* sonraki adımda */ }
+                onForgotPasswordClick = { email ->
+                    authViewModel.sendPasswordReset(email) {
+                        Toast.makeText(
+                            context,
+                            "Şifre sıfırlama bağlantısı $email adresine gönderildi.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
             )
         }
 
@@ -97,10 +105,9 @@ fun AppNavigation() {
         }
 
         // NavHost içindeki USER_HOME bloğunu güncelle ve PRODUCT_DETAIL ekle:
-        composable(Routes.USER_HOME) {
+        composable(Routes.STORE) {
             UserHomeScreen(
-                onWeatherClick = { navController.navigate(Routes.WEATHER) },
-                onCurrencyClick = { navController.navigate(Routes.CURRENCY) },
+                onBackClick = { navController.popBackStack() },
                 onProfileClick = { navController.navigate(Routes.PROFILE) },
                 onOrdersClick = { navController.navigate(Routes.MY_ORDERS) },
                 onCartClick = { navController.navigate(Routes.CART) },

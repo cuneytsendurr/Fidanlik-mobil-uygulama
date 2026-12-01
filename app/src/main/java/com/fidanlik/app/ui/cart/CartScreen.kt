@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,22 +18,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.LocalFlorist
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -44,15 +42,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.fidanlik.app.ui.theme.DashboardCard
+import com.fidanlik.app.ui.theme.DashboardMessageCard
+import com.fidanlik.app.ui.theme.DashboardPageScaffold
 import com.fidanlik.app.viewmodel.CartLine
 import com.fidanlik.app.viewmodel.CartViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartScreen(
     onBackClick: () -> Unit,
     onOrderPlaced: () -> Unit,
-    onCheckoutClick: () -> Unit = {},
     viewModel: CartViewModel = viewModel()
 ) {
     val state = viewModel.state
@@ -67,24 +66,21 @@ fun CartScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Sepetim") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                }
-            )
-        },
+    DashboardPageScaffold(
+        title = "Sepetim",
+        onBackClick = onBackClick,
         bottomBar = {
             if (state.lines.isNotEmpty()) {
-                Surface(tonalElevation = 3.dp) {
+                Surface(
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 8.dp
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp)
+                            .navigationBarsPadding()
+                            .padding(20.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -95,12 +91,20 @@ fun CartScreen(
                             Text(
                                 text = "₺%.2f".format(state.total),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        Button(onClick = onCheckoutClick, modifier = Modifier.fillMaxWidth()) {
-                            Text("Sipariş ver")
+                        Button(
+                            onClick = { viewModel.checkout(onOrderPlaced) },
+                            enabled = !viewModel.isPlacingOrder,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                        ) {
+                            Text(if (viewModel.isPlacingOrder) "Sipariş veriliyor..." else "Sipariş ver")
                         }
                     }
                 }
@@ -115,19 +119,17 @@ fun CartScreen(
             when {
                 state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-                errorText != null -> Text(
-                    text = errorText,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
+                errorText != null -> DashboardMessageCard(
+                    icon = Icons.Filled.ErrorOutline,
+                    message = errorText,
+                    isError = true,
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
-                state.lines.isEmpty() -> Text(
-                    text = "Sepetin boş.",
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
+                state.lines.isEmpty() -> DashboardMessageCard(
+                    icon = Icons.Filled.ShoppingCart,
+                    message = "Sepetin boş.",
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
                 else -> LazyColumn(
@@ -156,9 +158,9 @@ private fun CartLineCard(
     onRemove: () -> Unit
 ) {
     val product = line.product
-    Card(modifier = Modifier.fillMaxWidth()) {
+    DashboardCard(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (product.imageUrl.isNotBlank()) {
@@ -168,17 +170,18 @@ private fun CartLineCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(64.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                 )
             } else {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.size(64.dp)
                 ) {
                     Icon(
                         Icons.Filled.LocalFlorist,
                         contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(16.dp)
                     )
                 }
@@ -194,13 +197,18 @@ private fun CartLineCard(
                 )
                 Text(
                     text = "₺%.2f × %d = ₺%.2f".format(product.price, line.quantity, line.lineTotal),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDecrease) {
                         Icon(Icons.Filled.Remove, contentDescription = "Azalt")
                     }
-                    Text("${line.quantity}", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "${line.quantity}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     IconButton(onClick = onIncrease) {
                         Icon(Icons.Filled.Add, contentDescription = "Artır")
                     }

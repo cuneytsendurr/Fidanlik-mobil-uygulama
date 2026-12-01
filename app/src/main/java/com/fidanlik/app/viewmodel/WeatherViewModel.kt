@@ -77,7 +77,7 @@ class WeatherViewModel : ViewModel() {
                         temperature = temperature,
                         humidity = current.humidity,
                         windSpeed = current.windSpeed,
-                        description = describe(current.weatherCode),
+                        description = describeWeatherCode(current.weatherCode),
                         todayMin = min,
                         todayMax = max,
                         rainChance = rain,
@@ -93,7 +93,7 @@ class WeatherViewModel : ViewModel() {
 }
 
 // Hava koşullarına göre bitki bakım önerileri (iş kuralları)
-private fun careTips(min: Double?, max: Double?, rain: Double?, wind: Double?): List<String> {
+internal fun careTips(min: Double?, max: Double?, rain: Double?, wind: Double?): List<String> {
     val tips = mutableListOf<String>()
     if (min != null && min <= 3) {
         tips += "Don riski var: hassas bitkileri ve saksıları içeri al, fidanları örtüyle koru."
@@ -114,7 +114,7 @@ private fun careTips(min: Double?, max: Double?, rain: Double?, wind: Double?): 
 }
 
 // WMO hava durumu kodlarını Türkçe açıklamaya çevirir
-private fun describe(code: Int?): String = when (code) {
+internal fun describeWeatherCode(code: Int?): String = when (code) {
     0 -> "Açık"
     1, 2, 3 -> "Parçalı bulutlu"
     45, 48 -> "Sisli"

@@ -12,24 +12,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.LocalFlorist
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,13 +35,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fidanlik.app.data.Product
+import com.fidanlik.app.ui.theme.DashboardCard
+import com.fidanlik.app.ui.theme.DashboardMessageCard
+import com.fidanlik.app.ui.theme.DashboardPageScaffold
 import com.fidanlik.app.viewmodel.ProductViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminProductsScreen(
     onAddClick: () -> Unit,
@@ -55,24 +56,16 @@ fun AdminProductsScreen(
     val errorText = state.error
     var productToDelete by remember { mutableStateOf<Product?>(null) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Ürün Yönetimi") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                },
-                actions = {
-                    TextButton(onClick = { viewModel.seedSampleProducts() }) {
-                        Text("Örnek veri")
-                    }
-                }
-            )
-        },
+    DashboardPageScaffold(
+        title = "Ürün Yönetimi",
+        onBackClick = onBackClick,
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
+            FloatingActionButton(
+                onClick = onAddClick,
+                shape = RoundedCornerShape(16.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
                 Icon(Icons.Filled.Add, contentDescription = "Ürün ekle")
             }
         }
@@ -85,19 +78,17 @@ fun AdminProductsScreen(
             when {
                 state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-                errorText != null -> Text(
-                    text = errorText,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
+                errorText != null -> DashboardMessageCard(
+                    icon = Icons.Filled.ErrorOutline,
+                    message = errorText,
+                    isError = true,
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
-                state.products.isEmpty() -> Text(
-                    text = "Henüz ürün yok. Sağ alttaki + düğmesiyle ekle.",
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
+                state.products.isEmpty() -> DashboardMessageCard(
+                    icon = Icons.Filled.LocalFlorist,
+                    message = "Henüz ürün yok. Sağ alttaki + düğmesiyle ekle.",
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
                 else -> LazyColumn(
@@ -155,17 +146,24 @@ private fun AdminProductCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    DashboardCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(product.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                product.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             Text(
                 text = "₺%.2f · Stok: %d".format(product.price, product.stock),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium
             )
             if (product.description.isNotBlank()) {
                 Text(
                     text = product.description,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )

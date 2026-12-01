@@ -6,18 +6,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fidanlik.app.ui.theme.DashboardCard
+import com.fidanlik.app.ui.theme.DashboardMessageCard
+import com.fidanlik.app.ui.theme.DashboardPageScaffold
 import com.fidanlik.app.viewmodel.AdminStats
 import com.fidanlik.app.viewmodel.AdminStatsViewModel
 import com.fidanlik.app.viewmodel.DayRevenue
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminStatsScreen(
     onBackClick: () -> Unit,
@@ -27,17 +30,9 @@ fun AdminStatsScreen(
     val stats = state.stats
     val errorText = state.error
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Satış İstatistikleri") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                }
-            )
-        }
+    DashboardPageScaffold(
+        title = "Satış İstatistikleri",
+        onBackClick = onBackClick
     ) { padding ->
         Box(
             modifier = Modifier
@@ -47,12 +42,11 @@ fun AdminStatsScreen(
             when {
                 state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-                errorText != null -> Text(
-                    text = errorText,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
+                errorText != null -> DashboardMessageCard(
+                    icon = Icons.Filled.ErrorOutline,
+                    message = errorText,
+                    isError = true,
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
                 stats != null -> StatsContent(stats)
@@ -81,7 +75,8 @@ private fun StatsContent(stats: AdminStats) {
         }
         Text(
             text = "Onaylı: ${stats.approvedOrders} · Beklemede: ${stats.pendingOrders}",
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         // Son 7 gün grafiği
@@ -148,12 +143,17 @@ private fun StatsContent(stats: AdminStats) {
 
 @Composable
 private fun RowScope.StatCard(title: String, value: String) {
-    Card(modifier = Modifier.weight(1f)) {
+    DashboardCard(modifier = Modifier.weight(1f)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.labelMedium)
+            Text(
+                title,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
         }
@@ -162,9 +162,13 @@ private fun RowScope.StatCard(title: String, value: String) {
 
 @Composable
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    DashboardCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             content()
         }
     }

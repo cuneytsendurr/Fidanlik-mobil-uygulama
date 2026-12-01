@@ -3,22 +3,26 @@ package com.fidanlik.app.ui.profile
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fidanlik.app.ui.theme.DashboardCard
+import com.fidanlik.app.ui.theme.DashboardMessageCard
+import com.fidanlik.app.ui.theme.DashboardPageScaffold
 import com.fidanlik.app.viewmodel.ProfileViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onBackClick: () -> Unit,
@@ -43,17 +47,9 @@ fun ProfileScreen(
     var currentPassword by remember { mutableStateOf("") }
     var showDeactivateDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Profilim") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                }
-            )
-        }
+    DashboardPageScaffold(
+        title = "Profilim",
+        onBackClick = onBackClick
     ) { padding ->
         Box(
             modifier = Modifier
@@ -63,12 +59,11 @@ fun ProfileScreen(
             when {
                 state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-                profile == null -> Text(
-                    text = state.error ?: "Profil yüklenemedi.",
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
+                profile == null -> DashboardMessageCard(
+                    icon = Icons.Filled.ErrorOutline,
+                    message = state.error ?: "Profil yüklenemedi.",
+                    isError = true,
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
                 else -> Column(
@@ -76,87 +71,143 @@ fun ProfileScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Text("Hesap bilgileri", style = MaterialTheme.typography.titleMedium)
-                    Text("E-posta: ${profile.email}")
-                    Text("Rol: ${if (profile.role == "admin") "Yönetici" else "Kullanıcı"}")
+                    DashboardCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                "Hesap bilgileri",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text("E-posta: ${profile.email}")
+                            Text("Rol: ${if (profile.role == "admin") "Yönetici" else "Kullanıcı"}")
+                        }
+                    }
 
-                    HorizontalDivider()
+                    DashboardCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                "Ad soyad",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            OutlinedTextField(
+                                value = fullName,
+                                onValueChange = { fullName = it },
+                                label = { Text("Ad Soyad") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = { viewModel.updateName(fullName) },
+                                enabled = !viewModel.isWorking,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Adı kaydet") }
+                        }
+                    }
 
-                    Text("Ad soyad", style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(
-                        value = fullName,
-                        onValueChange = { fullName = it },
-                        label = { Text("Ad Soyad") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Button(
-                        onClick = { viewModel.updateName(fullName) },
-                        enabled = !viewModel.isWorking,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Adı kaydet") }
+                    DashboardCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                "E-posta değiştir",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                "Yeni adrese bir doğrulama bağlantısı göndeririz. Bağlantıya tıklayınca e-posta adresin değişir.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            OutlinedTextField(
+                                value = newEmail,
+                                onValueChange = { newEmail = it },
+                                label = { Text("Yeni e-posta") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(14.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = currentPassword,
+                                onValueChange = { currentPassword = it },
+                                label = { Text("Mevcut şifre (doğrulama için)") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(14.dp),
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = {
+                                    viewModel.requestEmailChange(currentPassword, newEmail) {
+                                        newEmail = ""
+                                        currentPassword = ""
+                                    }
+                                },
+                                enabled = !viewModel.isWorking,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Doğrulama bağlantısı gönder") }
+                        }
+                    }
 
-                    HorizontalDivider()
+                    DashboardCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                "Şifre",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            OutlinedButton(
+                                onClick = { viewModel.sendPasswordReset() },
+                                enabled = !viewModel.isWorking,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Şifre sıfırlama e-postası gönder") }
+                        }
+                    }
 
-                    Text("E-posta değiştir", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Yeni adrese bir doğrulama bağlantısı göndeririz. Bağlantıya tıklayınca e-posta adresin değişir.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    OutlinedTextField(
-                        value = newEmail,
-                        onValueChange = { newEmail = it },
-                        label = { Text("Yeni e-posta") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = currentPassword,
-                        onValueChange = { currentPassword = it },
-                        label = { Text("Mevcut şifre (doğrulama için)") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Button(
-                        onClick = {
-                            viewModel.requestEmailChange(currentPassword, newEmail) {
-                                newEmail = ""
-                                currentPassword = ""
-                            }
-                        },
-                        enabled = !viewModel.isWorking,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Doğrulama bağlantısı gönder") }
-
-                    HorizontalDivider()
-
-                    Text("Şifre", style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(
-                        onClick = { viewModel.sendPasswordReset() },
-                        enabled = !viewModel.isWorking,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Şifre sıfırlama e-postası gönder") }
-
-                    HorizontalDivider()
-
-                    Text("Hesabı pasifleştir", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Hesabın geçici olarak devre dışı kalır ve giriş yapamazsın. Yeniden açtırmak için yönetici ile iletişime geçmen gerekir.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    OutlinedButton(
-                        onClick = { showDeactivateDialog = true },
-                        enabled = !viewModel.isWorking,
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Hesabımı pasifleştir") }
+                    DashboardCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                "Hesabı pasifleştir",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                "Hesabın geçici olarak devre dışı kalır ve giriş yapamazsın. Yeniden açtırmak için yönetici ile iletişime geçmen gerekir.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            OutlinedButton(
+                                onClick = { showDeactivateDialog = true },
+                                enabled = !viewModel.isWorking,
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Hesabımı pasifleştir") }
+                        }
+                    }
                 }
             }
         }

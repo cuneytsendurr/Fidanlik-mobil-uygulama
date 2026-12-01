@@ -64,7 +64,7 @@ class AdminStatsViewModel(
     }
 }
 
-private fun computeStats(orders: List<Order>, products: List<Product>): AdminStats {
+internal fun computeStats(orders: List<Order>, products: List<Product>): AdminStats {
     val approved = orders.filter { it.status == STATUS_APPROVED }
     val pending = orders.filter { it.status == STATUS_PENDING }
 

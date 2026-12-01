@@ -53,7 +53,6 @@ class ProductViewModel(
     fun clearActionError() {
         actionError = null
     }
-    fun seedSampleProducts() = runAction { repo.seedSampleProducts() }
 
     private fun runAction(block: suspend () -> Unit) {
         viewModelScope.launch {

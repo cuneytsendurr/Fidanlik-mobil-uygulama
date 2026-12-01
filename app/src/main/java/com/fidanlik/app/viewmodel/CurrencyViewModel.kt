@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.fidanlik.app.data.remote.ApiClient
 import com.fidanlik.app.data.remote.apiErrorMessage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 data class CurrencyState(
@@ -20,6 +21,8 @@ data class CurrencyState(
 
 class CurrencyViewModel : ViewModel() {
 
+    private var job: Job? = null
+
     var state by mutableStateOf(CurrencyState())
         private set
 
@@ -28,7 +31,8 @@ class CurrencyViewModel : ViewModel() {
     }
 
     fun load() {
-        viewModelScope.launch {
+        job?.cancel() // art arda yenileme basılırsa önceki isteği iptal et
+        job = viewModelScope.launch {
             state = CurrencyState(isLoading = true)
             try {
                 val rates = ApiClient.currency.rates(base = "TRY", quotes = "USD,EUR")

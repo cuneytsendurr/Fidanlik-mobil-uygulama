@@ -1,7 +1,6 @@
 package com.fidanlik.app.ui.home
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,9 +8,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -27,19 +28,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.fidanlik.app.data.Product
+import com.fidanlik.app.ui.theme.DashboardActionPill
+import com.fidanlik.app.ui.theme.DashboardCard
+import com.fidanlik.app.ui.theme.DashboardMessageCard
+import com.fidanlik.app.ui.theme.DashboardPageScaffold
 import com.fidanlik.app.viewmodel.CartViewModel
 import com.fidanlik.app.viewmodel.ProductViewModel
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.AttachMoney
-import androidx.compose.material.icons.filled.WbSunny
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserHomeScreen(
     onProductClick: (String) -> Unit,
-    onWeatherClick: () -> Unit,
-    onCurrencyClick: () -> Unit,
+    onBackClick: () -> Unit,
     onCartClick: () -> Unit,
     onOrdersClick: () -> Unit,
     onProfileClick: () -> Unit,
@@ -51,25 +50,25 @@ fun UserHomeScreen(
     val activeProducts = state.products.filter { it.isOnSale }
     val errorText = state.error
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Fidanlık Mağaza") },
-                actions = {
-                    IconButton(onClick = onProfileClick) {
-                        Icon(Icons.Filled.Person, contentDescription = "Profilim")
-                    }
-                    IconButton(onClick = onOrdersClick) {
-                        Icon(Icons.Filled.Receipt, contentDescription = "Siparişlerim")
-                    }
-                    IconButton(onClick = onCartClick) {
-                        Icon(Icons.Filled.ShoppingCart, contentDescription = "Sepetim")
-                    }
-                    IconButton(onClick = onLogoutClick) {
-                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Çıkış yap")
-                    }
+    DashboardPageScaffold(
+        title = "Fidanlık Mağaza",
+        subtitle = "Satıştaki ürünler",
+        onBackClick = onBackClick,
+        actions = {
+            DashboardActionPill {
+                IconButton(onClick = onProfileClick, modifier = Modifier.size(38.dp)) {
+                    Icon(Icons.Filled.Person, contentDescription = "Profilim")
                 }
-            )
+                IconButton(onClick = onOrdersClick, modifier = Modifier.size(38.dp)) {
+                    Icon(Icons.Filled.Receipt, contentDescription = "Siparişlerim")
+                }
+                IconButton(onClick = onCartClick, modifier = Modifier.size(38.dp)) {
+                    Icon(Icons.Filled.ShoppingCart, contentDescription = "Sepetim")
+                }
+                IconButton(onClick = onLogoutClick, modifier = Modifier.size(38.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Çıkış yap")
+                }
+            }
         }
     ) { padding ->
         Box(
@@ -80,22 +79,23 @@ fun UserHomeScreen(
             when {
                 state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-                errorText != null -> Text(
-                    text = errorText,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp)
+                errorText != null -> DashboardMessageCard(
+                    icon = Icons.Filled.ErrorOutline,
+                    message = errorText,
+                    isError = true,
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
-                activeProducts.isEmpty() -> Text(
-                    text = "Şu an satışta ürün bulunmuyor.",
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp)
+                activeProducts.isEmpty() -> DashboardMessageCard(
+                    icon = Icons.Filled.LocalFlorist,
+                    message = "Şu an satışta ürün bulunmuyor.",
+                    modifier = Modifier.align(Alignment.Center)
                 )
 
                 else -> LazyColumn(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item { ApiShortcuts(onWeatherClick, onCurrencyClick) }
                     items(activeProducts, key = { it.id }) { product ->
                         UserProductCard(
                             product = product,
@@ -113,13 +113,12 @@ private fun UserProductCard(
     product: Product,
     onClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
+    DashboardCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (product.imageUrl.isNotBlank()) {
@@ -129,23 +128,24 @@ private fun UserProductCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(80.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(14.dp))
                 )
             } else {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.size(80.dp)
                 ) {
                     Icon(
                         Icons.Filled.LocalFlorist,
                         contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(20.dp)
                     )
                 }
             }
 
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -157,11 +157,12 @@ private fun UserProductCard(
                     Text(
                         text = product.description,
                         style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -170,19 +171,28 @@ private fun UserProductCard(
                     Text(
                         text = "₺%.2f".format(product.price),
                         style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Text(
-                        text = if (product.stock > 0) "Stok: ${product.stock}" else "Tükendi",
-                        style = MaterialTheme.typography.labelMedium
-                    )
+                    Surface(
+                        color = if (product.stock > 0) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            text = if (product.stock > 0) "Stok: ${product.stock}" else "Tükendi",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (product.stock > 0) MaterialTheme.colorScheme.onSecondaryContainer
+                            else MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
     productId: String,
@@ -201,17 +211,9 @@ fun ProductDetailScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(product?.name ?: "Ürün Detayı") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                }
-            )
-        }
+    DashboardPageScaffold(
+        title = product?.name ?: "Ürün Detayı",
+        onBackClick = onBackClick
     ) { padding ->
         if (product == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
@@ -227,72 +229,72 @@ fun ProductDetailScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                if (product.imageUrl.isNotBlank()) {
-                    AsyncImage(
-                        model = product.imageUrl,
-                        contentDescription = product.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(240.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                    )
+                DashboardCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        if (product.imageUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = product.imageUrl,
+                                contentDescription = product.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(240.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                            )
+                        }
+
+                        Text(
+                            product.name,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "₺%.2f".format(product.price),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            AssistChip(
+                                onClick = {},
+                                label = { Text(if (product.stock > 0) "Stokta: ${product.stock} adet" else "Stokta yok") }
+                            )
+                        }
+
+                        HorizontalDivider()
+
+                        Text(
+                            "Ürün Açıklaması",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = product.description.ifBlank { "Açıklama girilmemiş." },
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-
-                Text(product.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "₺%.2f".format(product.price),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    AssistChip(
-                        onClick = {},
-                        label = { Text(if (product.stock > 0) "Stokta: ${product.stock} adet" else "Stokta yok") }
-                    )
-                }
-
-                HorizontalDivider()
-
-                Text("Ürün Açıklaması", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = product.description.ifBlank { "Açıklama girilmemiş." },
-                    style = MaterialTheme.typography.bodyLarge
-                )
-
-                Spacer(Modifier.height(16.dp))
 
                 Button(
                     onClick = { cartViewModel.add(product.id) },
                     enabled = product.stock > 0 && product.isOnSale,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
                 ) {
                     Text(if (product.stock > 0) "Sepete Ekle" else "Stokta Yok")
                 }
             }
         }
-    }
-}
-@Composable
-private fun ApiShortcuts(
-    onWeatherClick: () -> Unit,
-    onCurrencyClick: () -> Unit
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AssistChip(
-            onClick = onWeatherClick,
-            label = { Text("Hava ve bakım") },
-            leadingIcon = { Icon(Icons.Filled.WbSunny, contentDescription = null) }
-        )
-        AssistChip(
-            onClick = onCurrencyClick,
-            label = { Text("Döviz") },
-            leadingIcon = { Icon(Icons.Filled.AttachMoney, contentDescription = null) }
-        )
     }
 }

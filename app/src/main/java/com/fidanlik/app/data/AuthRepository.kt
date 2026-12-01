@@ -8,7 +8,10 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.tasks.await
+import java.io.IOException
+import java.net.UnknownHostException
 
 class AccountInactiveException : Exception()
 class ProfileMissingException : Exception()
@@ -58,12 +61,17 @@ class AuthRepository(
             auth.signOut()
             throw AccountInactiveException()
         }
-        return doc.getString("role") ?: "user"
+        val role = doc.getString("role") ?: "user"
         // E-posta Auth'ta değiştiyse (doğrulama bağlantısı tıklandıysa) profildeki kopyayı da güncelle
         val authEmail = authResult.user?.email
         if (authEmail != null && doc.getString("email") != authEmail) {
             users.document(uid).update("email", authEmail).await()
         }
+        return role
+    }
+
+    suspend fun sendPasswordReset(email: String) {
+        auth.sendPasswordResetEmail(email).await()
     }
 
     fun logout() = auth.signOut()
@@ -75,7 +83,15 @@ fun friendlyMessage(e: Exception): String = when (e) {
     is FirebaseAuthWeakPasswordException -> "Şifre çok zayıf, en az 6 karakter kullan."
     is FirebaseAuthInvalidUserException,
     is FirebaseAuthInvalidCredentialsException -> "E-posta veya şifre hatalı."
-    is FirebaseNetworkException -> "İnternet bağlantısı yok."
+    is FirebaseNetworkException,
+    is UnknownHostException,
+    is IOException -> "İnternet bağlantısı yok."
+    is FirebaseFirestoreException -> when (e.code) {
+        FirebaseFirestoreException.Code.UNAVAILABLE -> "İnternet bağlantısı yok ya da sunucuya ulaşılamıyor."
+        FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Bu işlem için yetkin yok."
+        FirebaseFirestoreException.Code.DEADLINE_EXCEEDED -> "Bağlantı zaman aşımına uğradı."
+        else -> "Veritabanı hatası: ${e.localizedMessage ?: "bilinmeyen hata"}"
+    }
     is AccountInactiveException -> "Hesabın pasif durumda. Yönetici ile iletişime geç."
     is ProfileMissingException -> "Bu hesap silinmiş ya da bulunamıyor."
     else -> "Bir hata oluştu: ${e.localizedMessage ?: "bilinmeyen hata"}"

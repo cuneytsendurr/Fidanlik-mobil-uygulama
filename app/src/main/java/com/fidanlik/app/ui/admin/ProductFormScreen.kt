@@ -16,20 +16,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,9 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.fidanlik.app.data.Product
+import com.fidanlik.app.ui.theme.DashboardCard
+import com.fidanlik.app.ui.theme.DashboardPageScaffold
 import com.fidanlik.app.viewmodel.ProductFormViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductFormScreen(
     productId: String?,              // null ise yeni ürün, doluysa düzenleme
@@ -78,17 +72,9 @@ fun ProductFormScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(if (productId == null) "Yeni ürün" else "Ürünü düzenle") },
-                navigationIcon = {
-                    IconButton(onClick = onDone) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri")
-                    }
-                }
-            )
-        }
+    DashboardPageScaffold(
+        title = if (productId == null) "Yeni ürün" else "Ürünü düzenle",
+        onBackClick = onDone
     ) { padding ->
         Column(
             modifier = Modifier
@@ -96,89 +82,103 @@ fun ProductFormScreen(
                 .padding(padding)
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Fotoğraf alanı
-            if (imageUrl.isNotBlank()) {
-                AsyncImage(
-                    model = imageUrl,
-                    contentDescription = "Ürün fotoğrafı",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    enabled = !viewModel.isUploading,
-                    onClick = {
-                        photoPicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            DashboardCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Fotoğraf alanı
+                    if (imageUrl.isNotBlank()) {
+                        AsyncImage(
+                            model = imageUrl,
+                            contentDescription = "Ürün fotoğrafı",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(RoundedCornerShape(14.dp))
                         )
                     }
-                ) {
-                    Text(
-                        when {
-                            viewModel.isUploading -> "Yükleniyor..."
-                            imageUrl.isBlank() -> "Fotoğraf seç"
-                            else -> "Fotoğrafı değiştir"
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            enabled = !viewModel.isUploading,
+                            shape = RoundedCornerShape(14.dp),
+                            onClick = {
+                                photoPicker.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            }
+                        ) {
+                            Text(
+                                when {
+                                    viewModel.isUploading -> "Yükleniyor..."
+                                    imageUrl.isBlank() -> "Fotoğraf seç"
+                                    else -> "Fotoğrafı değiştir"
+                                }
+                            )
                         }
+                        if (imageUrl.isNotBlank()) {
+                            TextButton(
+                                enabled = !viewModel.isUploading,
+                                onClick = { imageUrl = "" }
+                            ) { Text("Fotoğrafı kaldır") }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Ürün adı") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
                     )
-                }
-                if (imageUrl.isNotBlank()) {
-                    TextButton(
-                        enabled = !viewModel.isUploading,
-                        onClick = { imageUrl = "" }
-                    ) { Text("Fotoğrafı kaldır") }
-                }
-            }
+                    OutlinedTextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text("Açıklama") },
+                        minLines = 3,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = priceText,
+                        onValueChange = { priceText = it },
+                        label = { Text("Fiyat (₺)") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = stockText,
+                        onValueChange = { stockText = it },
+                        label = { Text("Adet (stok)") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(checked = onSale, onCheckedChange = { onSale = it })
+                        Spacer(Modifier.width(8.dp))
+                        Text("Satışa açık (stok 0 ise otomatik kapanır)")
+                    }
 
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Ürün adı") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text("Açıklama") },
-                minLines = 3,
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = priceText,
-                onValueChange = { priceText = it },
-                label = { Text("Fiyat (₺)") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = stockText,
-                onValueChange = { stockText = it },
-                label = { Text("Adet (stok)") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = onSale, onCheckedChange = { onSale = it })
-                Spacer(Modifier.width(8.dp))
-                Text("Satışa açık (stok 0 ise otomatik kapanır)")
+                    (validationError ?: viewModel.error)?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error)
+                    }
+                }
             }
-
-            (validationError ?: viewModel.error)?.let {
-                Text(it, color = MaterialTheme.colorScheme.error)
-            }
-            Spacer(Modifier.height(4.dp))
 
             Button(
                 enabled = !viewModel.isLoading && !viewModel.isUploading,
-                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
                 onClick = {
                     val price = priceText.replace(',', '.').toDoubleOrNull()
                     val stock = stockText.toLongOrNull()
